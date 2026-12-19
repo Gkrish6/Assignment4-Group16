@@ -1,0 +1,14 @@
+{
+  "name": "f1-racing-admin",
+  "version": "2.0.0",
+  "description": "F1 racing database administration (Group 16) - MySQL",
+  "private": true,
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "setup": "node setup-db.js",
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "mysql2": "^3.9.0"
+  }
+}

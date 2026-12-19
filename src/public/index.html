@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>F1 Racing Admin</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M0 0h32l-8 32H0z' fill='%23e32331'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<!-- =====================================================================
+     HOW THIS FILE WORKS
+     All visual structure lives here. app.js only fetches data and fills it in using:
+       data-f="path"        put the value in as text      (data-fmt="int|money|date|dec1|dec2|signed1|pct")
+       data-bar="path"      set the bar length (CSS --v) from a 0-100 value
+       data-attr-X="path"   set attribute X from a value
+       data-show-if="path"  / data-hide-if="path"   show or hide
+       data-list="path"     repeat the <template> inside once per item
+     ===================================================================== -->
+
+<!-- Icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-home" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></symbol>
+    <symbol id="i-compare" viewBox="0 0 24 24"><path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="m21 8-4-4-4 4"/><path d="M17 4v16"/></symbol>
+    <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
+    <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+    <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  </defs>
+</svg>
+
+
+<!-- =====================================================================
+     APP SHELL
+     ===================================================================== -->
+<div id="app" class="app">
+
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><img class="brand-logo" src="f1.png" alt="" onerror="this.remove()" /><div class="brand-mark">F1</div><div><div class="brand-name">Racing Admin</div><div class="brand-sub">DATABASE CONSOLE</div></div></div>
+    <nav class="nav" aria-label="Main">
+      <a href="#/overview" data-view="overview"><svg class="i"><use href="#i-home" /></svg><span>Overview</span></a>
+      <a href="#/drivers" data-view="drivers"><svg class="i"><use href="#i-users" /></svg><span>Drivers</span></a>
+      <a href="#/teams" data-view="teams"><svg class="i"><use href="#i-shield" /></svg><span>Teams</span></a>
+      <a href="#/races" data-view="races"><svg class="i"><use href="#i-flag" /></svg><span>Races</span></a>
+      <a href="#/standings" data-view="standings"><svg class="i"><use href="#i-trophy" /></svg><span>Standings</span></a>
+      <a href="#/compare" data-view="compare"><svg class="i"><use href="#i-compare" /></svg><span>Compare teams</span></a>
+      <a href="#/manufacturing" data-view="manufacturing"><svg class="i"><use href="#i-wrench" /></svg><span>Manufacturing</span></a>
+      <a href="#/database" data-view="database"><svg class="i"><use href="#i-db" /></svg><span>Database</span></a>
+      <a href="#/maintenance" data-view="maintenance"><svg class="i"><use href="#i-wrench" /></svg><span>Data tools</span></a>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="avatar" id="user-initials">AD</div>
+      <div class="who"><b id="user-name">Admin</b><small id="user-role">Administrator</small></div>
+      <button class="icon-btn" id="logout-btn" data-act="logout" title="Sign out" aria-label="Sign out" hidden><svg class="i"><use href="#i-logout" /></svg></button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" data-act="toggle-nav" aria-label="Menu"><svg class="i"><use href="#i-menu" /></svg></button>
+      <div class="page-id">
+        <h1 id="page-title">Overview</h1>
+        <span id="page-sub" class="muted"></span>
+      </div>
+      <div class="search">
+        <svg class="i"><use href="#i-search" /></svg>
+        <input id="global-search" type="search" placeholder="Find a driver, team or race…" autocomplete="off" aria-label="Search" />
+        <ul id="search-results" class="search-results" hidden>
+          <template>
+            <li><button data-act="open-result" data-attr-data-kind="kind" data-attr-data-id="id"><b data-f="title"></b><small data-f="sub"></small></button></li>
+          </template>
+        </ul>
+      </div>
+    </header>
+
+
+    <!-- ================= OVERVIEW: one screen, no scrolling ================= -->
+    <section id="view-overview" class="view" hidden>
+      <div class="overview" id="widgets">
+
+        <article class="widget w-next" data-widget="next" data-title="Next race">
+          <header><h2>Next race</h2><div class="w-actions">
+            <button data-act="widget-pin" title="Pin this widget" aria-label="Pin widget"><svg class="i"><use href="#i-pin" /></svg></button>
+            <button data-act="widget-remove" title="Remove this widget" aria-label="Remove widget"><svg class="i"><use href="#i-x" /></svg></button></div></header>
+          <div class="w-body" data-show-if="nextRace">
+            <div class="countdown"><b data-f="nextRace.daysUntil"></b><span>days to go</span></div>
+            <h3 data-f="nextRace.RaceName"></h3>
+            <p class="muted"><span data-f="nextRace.CircuitName"></span> · <span data-f="nextRace.Location"></span></p>
+            <p class="chips"><span class="chip" data-f="nextRace.RaceDate" data-fmt="date"></span><span class="chip">Round <span data-f="nextRace.Round"></span></span><span class="chip"><span data-f="nextRace.NumberOfLaps"></span> laps</span></p>
+            <a class="link-more" href="#/races">All <span data-f="nextRace.upcomingCount"></span> upcoming races <svg class="i"><use href="#i-chev" /></svg></a>
+          </div>
+          <div class="w-body empty" data-hide-if="nextRace"><p>No upcoming races are scheduled.</p><a class="link-more" href="#/races">Add one in Races <svg class="i"><use href="#i-chev" /></svg></a></div>
+        </article>
+
+        <article class="widget w-drivers" data-widget="drivers" data-title="Driver standings">
+          <header><h2>Driver standings <small data-f="season"></small></h2><div class="w-actions">
+            <button data-act="widget-pin" title="Pin this widget" aria-label="Pin widget"><svg class="i"><use href="#i-pin" /></svg></button>
+            <button data-act="widget-remove" title="Remove this widget" aria-label="Remove widget"><svg class="i"><use href="#i-x" /></svg></button></div></header>
+          <ol class="rank" data-list="topDrivers">
+            <template>
+              <li data-first-if="first"><span class="pos" data-f="pos"></span><span class="who"><b data-f="name"></b><small data-f="TeamName"></small></span><span class="bar" data-bar="pct"></span><b class="pts" data-f="points"></b></li>
+            </template>
+          </ol>
+          <a class="link-more pad" href="#/standings">Full standings <svg class="i"><use href="#i-chev" /></svg></a>
+        </article>
+
+        <article class="widget w-teams" data-widget="teams" data-title="Constructors">
+          <header><h2>Constructors <small data-f="season"></small></h2><div class="w-actions">
+            <button data-act="widget-pin" title="Pin this widget" aria-label="Pin widget"><svg class="i"><use href="#i-pin" /></svg></button>
+            <button data-act="widget-remove" title="Remove this widget" aria-label="Remove widget"><svg class="i"><use href="#i-x" /></svg></button></div></header>
+          <ol class="rank" data-list="topTeams">
+            <template>
+              <li data-first-if="first"><span class="pos" data-f="pos"></span><span class="who"><b data-f="TeamName"></b><small data-f="CountryOfOrigin"></small></span><span class="bar" data-bar="pct"></span><b class="pts" data-f="points"></b></li>
+            </template>
+          </ol>
+          <a class="link-more pad" href="#/compare">Compare teams <svg class="i"><use href="#i-chev" /></svg></a>
+        </article>
+
+        <article class="widget w-mfg" data-widget="mfg" data-title="Build time">
+          <header><h2>Manufacturing time</h2><div class="w-actions">
+            <button data-act="widget-pin" title="Pin this widget" aria-label="Pin widget"><svg class="i"><use href="#i-pin" /></svg></button>
+            <button data-act="widget-remove" title="Remove this widget" aria-label="Remove widget"><svg class="i"><use href="#i-x" /></svg></button></div></header>
+          <div class="w-body">
+            <div class="big-line"><b data-f="manufacturing.late"></b><span>of <span data-f="manufacturing.total"></span> parts ran over their standard time</span></div>
+            <div class="segbar" role="img" aria-label="Share of parts under, on target, over and far over time">
+              <span class="seg under" data-bar="manufacturing.pUnder"></span><span class="seg ok" data-bar="manufacturing.pOk"></span><span class="seg over" data-bar="manufacturing.pOver"></span><span class="seg high" data-bar="manufacturing.pHigh"></span>
+            </div>
+            <ul class="legend"><li class="under"><i></i>Under <b data-f="manufacturing.under"></b></li><li class="ok"><i></i>On target <b data-f="manufacturing.ok"></b></li><li class="over"><i></i>Over <b data-f="manufacturing.over"></b></li><li class="high"><i></i>Far over <b data-f="manufacturing.high"></b></li></ul>
+            <a class="callout" href="#/manufacturing" data-show-if="manufacturing.worst"><svg class="i"><use href="#i-alert" /></svg><span>Worst: <b data-f="manufacturing.worst.ComponentName"></b> (<span data-f="manufacturing.worst.TeamName"></span>) <b class="neg">+<span data-f="manufacturing.worst.DeviationPct"></span>%</b></span></a>
+          </div>
+        </article>
+
+        <article class="widget w-cost" data-widget="cost" data-title="Parts cost">
+          <header><h2>Parts spend</h2><div class="w-actions">
+            <button data-act="widget-pin" title="Pin this widget" aria-label="Pin widget"><svg class="i"><use href="#i-pin" /></svg></button>
+            <button data-act="widget-remove" title="Remove this widget" aria-label="Remove widget"><svg class="i"><use href="#i-x" /></svg></button></div></header>
+          <div class="w-body">
+            <div class="big-line"><b data-f="cost.total" data-fmt="money"></b><span>across <span data-f="counts.parts"></span> parts</span></div>
+            <div class="segbar"><span class="seg mat" data-bar="cost.matPct"></span><span class="seg lab" data-bar="cost.labPct"></span></div>
+            <ul class="legend"><li class="mat"><i></i>Materials <b data-f="cost.material" data-fmt="money"></b></li><li class="lab"><i></i>Labour <b data-f="cost.labour" data-fmt="money"></b></li></ul>
+            <a class="callout plain" href="#/manufacturing" data-show-if="cost.topTechnique"><svg class="i"><use href="#i-coin" /></svg><span>Most spent on <b data-f="cost.topTechnique.name"></b></span></a>
+          </div>
+        </article>
+
+        <article class="widget w-pins" data-widget="pins" data-title="Pinned">
+          <header><h2>Pinned</h2><div class="w-actions">
+            <button data-act="widget-pin" title="Pin this widget" aria-label="Pin widget"><svg class="i"><use href="#i-pin" /></svg></button>
+            <button data-act="widget-remove" title="Remove this widget" aria-label="Remove widget"><svg class="i"><use href="#i-x" /></svg></button></div></header>
+          <ul class="pin-list" data-list="pins">
+            <template>
+              <li><button class="pin-main" data-act="open-result" data-attr-data-kind="kind" data-attr-data-id="id"><span class="kind" data-f="kindLabel"></span><span class="who"><b data-f="title"></b><small data-f="sub"></small></span><em data-f="value"></em></button>
+                  <button class="icon-btn" data-act="pin" data-attr-data-kind="kind" data-attr-data-id="id" title="Unpin" aria-label="Unpin"><svg class="i"><use href="#i-x" /></svg></button></li>
+            </template>
+          </ul>
+          <div class="w-body empty" data-hide-if="hasPins"><p>Nothing pinned yet.</p><small class="muted">Use the pin on any driver, team or race to keep it here.</small></div>
+        </article>
+
+        <aside class="widget restore" id="widget-restore" hidden>
+          <h2>Removed widgets</h2>
+          <div id="restore-list" class="restore-list"></div>
+        </aside>
+      </div>
+    </section>
+
+
+    <!-- ================= DRIVERS ================= -->
+    <section id="view-drivers" class="view" hidden>
+      <div class="view-head">
+        <div class="toolbar">
+          <label class="search-box"><svg class="i"><use href="#i-search" /></svg><input data-filter="drivers.q" placeholder="Search drivers" /></label>
+          <select data-filter="drivers.team" aria-label="Team"></select>
+          <select data-filter="drivers.sort" aria-label="Sort"><option value="standing">Sort: standing</option><option value="name">Sort: name</option><option value="team">Sort: team</option></select>
+          <span class="count" id="drivers-count"></span>
+        </div>
+        <button class="btn primary" data-act="add" data-table="Driver"><svg class="i"><use href="#i-plus" /></svg> Add driver</button>
+      </div>
+      <div class="cards" data-list="drivers">
+        <template>
+          <article class="card" tabindex="0" data-act="open-driver" data-attr-data-id="DriverID" data-pinned-if="pinned">
+            <div class="avatar big" data-f="initials"></div>
+            <div class="card-main"><h3 data-f="name"></h3><p data-f="TeamName"></p></div>
+            <div class="card-stat"><b data-f="points"></b><small>pts · P<span data-f="pos"></span></small></div>
+            <button class="pin-btn" data-act="pin" data-kind="driver" data-attr-data-id="DriverID" data-attr-aria-pressed="pinned" title="Pin" aria-label="Pin driver"><svg class="i"><use href="#i-pin" /></svg></button>
+          </article>
+        </template>
+      </div>
+      <div class="empty-block" id="drivers-empty" hidden>No drivers match.</div>
+    </section>
+
+
+
+    <!-- ================= DATA TOOLS (ex6.sql) ================= -->
+    <section id="view-maintenance" class="view" hidden>
+      <div class="view-head"><p class="muted">The three data modifications from your <code>ex6.sql</code>. Each shows how many rows it would touch, then runs once.</p>
+        <button class="btn" data-act="maint-reset">Restore original data</button></div>
+      <div class="tools" data-list="tools">
+        <template>
+          <article class="tool" data-done-if="ran">
+            <header><span class="pill" data-f="kind"></span><h3 data-f="title"></h3></header>
+            <p data-f="about"></p>
+            <pre class="sql" data-f="sql"></pre>
+            <footer>
+              <span class="tool-state"><b data-f="pending"></b> rows would change<span data-show-if="ran"> · applied: <b data-f="rowsChanged"></b> rows changed</span></span>
+              <button class="btn primary" data-act="maint-run" data-attr-data-id="id" data-attr-data-title="title">Run</button>
+            </footer>
+          </article>
+        </template>
+      </div>
+      <section class="panel sources">
+        <h3>Where each of your SQL files is used</h3>
+        <ul>
+          <li><b>ex2.sql</b> creates every table (Database page, forms, drawers)</li>
+          <li><b>data_generation.sql</b> fills them (all numbers you see)</li>
+          <li><b>ex3.sql</b> builds the next-season calendar (Upcoming races)</li>
+          <li><b>ex5.sql</b> queries power Standings, Compare and cost analysis</li>
+          <li><b>ex6.sql</b> the three tools above</li>
+          <li><b>ex7.sql</b> views feed Manufacturing cost analysis</li>
+        </ul>
+      </section>
+    </section>
+
+    <!-- ================= TEAMS ================= -->
+    <section id="view-teams" class="view" hidden>
+      <div class="view-head">
+        <div class="toolbar">
+          <label class="search-box"><svg class="i"><use href="#i-search" /></svg><input data-filter="teams.q" placeholder="Search teams" /></label>
+          <span class="count" id="teams-count"></span>
+        </div>
+        <button class="btn primary" data-act="add" data-table="Team"><svg class="i"><use href="#i-plus" /></svg> Add team</button>
+      </div>
+      <div class="cards wide" data-list="teams">
+        <template>
+          <article class="card" tabindex="0" data-act="open-team" data-attr-data-id="TeamID" data-pinned-if="pinned">
+            <div class="avatar big team" data-f="initials"></div>
+            <div class="card-main"><h3 data-f="TeamName"></h3><p><span data-f="CountryOfOrigin"></span> · <span data-f="EngineSupplier"></span> power</p><p class="roster" data-f="roster"></p></div>
+            <div class="card-stat"><b data-f="points"></b><small>pts · P<span data-f="pos"></span></small></div>
+            <button class="pin-btn" data-act="pin" data-kind="team" data-attr-data-id="TeamID" data-attr-aria-pressed="pinned" title="Pin" aria-label="Pin team"><svg class="i"><use href="#i-pin" /></svg></button>
+          </article>
+        </template>
+      </div>
+      <div class="empty-block" id="teams-empty" hidden>No teams match.</div>
+    </section>
+
+
+    <!-- ================= RACES: upcoming pinned on top, past below ================= -->
+    <section id="view-races" class="view" hidden>
+      <div class="view-head">
+        <div class="toolbar"><span class="muted">Today is <b data-f="today" data-fmt="date" id="races-today"></b></span></div>
+        <button class="btn primary" data-act="add" data-table="Race"><svg class="i"><use href="#i-plus" /></svg> Add race</button>
+      </div>
+
+      <section class="upcoming" aria-labelledby="up-title">
+        <header class="section-head"><h2 id="up-title">Upcoming</h2><span class="pill red"><span data-f="upcomingCount"></span> scheduled</span></header>
+        <div class="up-cards" data-list="upcomingTop">
+          <template>
+            <article class="up-card" tabindex="0" data-act="open-race" data-attr-data-id="RaceID" data-pinned-if="pinned" data-next-if="isNext">
+              <div class="date-block"><b data-f="day"></b><span data-f="month"></span></div>
+              <div class="up-main"><span class="tag-next" data-show-if="isNext">NEXT</span><h3 data-f="RaceName"></h3><p><span data-f="CircuitName"></span> · <span data-f="Location"></span></p></div>
+              <div class="up-when"><b data-f="daysUntil"></b><small>days</small></div>
+              <button class="pin-btn" data-act="pin" data-kind="race" data-attr-data-id="RaceID" data-attr-aria-pressed="pinned" title="Pin" aria-label="Pin race"><svg class="i"><use href="#i-pin" /></svg></button>
+            </article>
+          </template>
+        </div>
+        <ul class="up-list" data-list="upcomingMore" id="up-more" hidden>
+          <template>
+            <li data-act="open-race" data-attr-data-id="RaceID" tabindex="0"><span class="r" data-f="Round"></span><b data-f="RaceName"></b><span class="muted" data-f="Location"></span><span data-f="RaceDate" data-fmt="date"></span><em data-f="daysUntil"></em></li>
+          </template>
+        </ul>
+        <button class="btn ghost small" id="up-toggle" data-act="toggle-upcoming" hidden>Show all upcoming</button>
+        <p class="empty-block" data-hide-if="upcomingCount">No upcoming races. Use “Add race” to schedule one.</p>
+      </section>
+
+      <div class="divider"><span>Past races</span></div>
+
+      <section class="past">
+        <div class="toolbar">
+          <select data-filter="races.season" aria-label="Season"></select>
+          <label class="search-box"><svg class="i"><use href="#i-search" /></svg><input data-filter="races.q" placeholder="Search past races" /></label>
+          <span class="count" id="past-count"></span>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Rd</th><th>Race</th><th>Circuit</th><th>Date</th><th>Winner</th><th class="actions"></th></tr></thead>
+            <tbody data-list="past">
+              <template>
+                <tr tabindex="0" data-act="open-race" data-attr-data-id="RaceID" data-pinned-if="pinned">
+                  <td class="mono" data-f="Round"></td><td><b data-f="RaceName"></b></td><td class="muted" data-f="CircuitName"></td><td data-f="RaceDate" data-fmt="date"></td>
+                  <td><span data-f="winner"></span> <small class="muted" data-f="winnerTeam"></small></td>
+                  <td class="actions"><button class="icon-btn pin-btn" data-act="pin" data-kind="race" data-attr-data-id="RaceID" data-attr-aria-pressed="pinned" title="Pin" aria-label="Pin race"><svg class="i"><use href="#i-pin" /></svg></button></td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+
+    <!-- ================= STANDINGS ================= -->
+    <section id="view-standings" class="view" hidden>
+      <div class="view-head">
+        <div class="toolbar">
+          <div class="seg-tabs" role="tablist">
+            <button role="tab" data-act="standings-tab" data-tab="drivers" aria-selected="true">Drivers</button>
+            <button role="tab" data-act="standings-tab" data-tab="teams" aria-selected="false">Constructors</button>
+          </div>
+          <select data-filter="standings.season" aria-label="Season"></select>
+        </div>
+        <span class="muted small-note">Points come from race results; ties are broken by wins, then podiums.</span>
+      </div>
+
+      <div class="table-wrap panel" id="st-drivers">
+        <table class="table">
+          <thead><tr><th>Pos</th><th>Driver</th><th>Team</th><th class="num">Wins</th><th class="num">Podiums</th><th class="num">Races</th><th class="grow">Points</th></tr></thead>
+          <tbody data-list="drivers">
+            <template>
+              <tr data-podium-if="podium"><td class="pos" data-f="pos"></td><td><b data-f="name"></b></td><td class="muted" data-f="TeamName"></td><td class="num" data-f="wins"></td><td class="num" data-f="podiums"></td><td class="num" data-f="races"></td>
+                <td class="grow"><div class="pts-cell"><span class="bar" data-bar="pct"></span><b data-f="points"></b></div></td></tr>
+            </template>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-wrap panel" id="st-teams" hidden>
+        <table class="table">
+          <thead><tr><th>Pos</th><th>Constructor</th><th>Country</th><th class="num">Wins</th><th class="num">Podiums</th><th class="grow">Points</th></tr></thead>
+          <tbody data-list="teams">
+            <template>
+              <tr data-podium-if="podium"><td class="pos" data-f="pos"></td><td><b data-f="TeamName"></b></td><td class="muted" data-f="CountryOfOrigin"></td><td class="num" data-f="wins"></td><td class="num" data-f="podiums"></td>
+                <td class="grow"><div class="pts-cell"><span class="bar" data-bar="pct"></span><b data-f="points"></b></div></td></tr>
+            </template>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+
+    <!-- ================= COMPARE ================= -->
+    <section id="view-compare" class="view" hidden>
+      <div class="view-head">
+        <div class="toolbar">
+          <div class="chip-row" data-list="teamChips">
+            <template><button class="chip-btn" data-act="compare-toggle" data-attr-data-id="TeamID" data-attr-aria-pressed="on" data-f="TeamName"></button></template>
+          </div>
+        </div>
+        <select data-filter="compare.season" aria-label="Season"></select>
+      </div>
+      <p class="empty-block" id="compare-empty" hidden>Pick at least two teams to compare.</p>
+      <div class="metrics" data-list="metrics">
+        <template>
+          <article class="metric panel">
+            <h3><span data-f="label"></span><small data-f="hint"></small></h3>
+            <ul data-list="rows">
+              <template>
+                <li data-best-if="best"><span class="t" data-f="name"></span><span class="bar" data-bar="pct"></span><b data-f="text"></b><svg class="i star"><use href="#i-trophy" /></svg></li>
+              </template>
+            </ul>
+          </article>
+        </template>
+      </div>
+    </section>
+
+
+    <!-- ================= MANUFACTURING ================= -->
+    <section id="view-manufacturing" class="view" hidden>
+      <div class="view-head">
+        <div class="seg-tabs" role="tablist">
+          <button role="tab" data-act="mfg-tab" data-tab="time" aria-selected="true">Time deviation</button>
+          <button role="tab" data-act="mfg-tab" data-tab="cost" aria-selected="false">Cost analysis</button>
+        </div>
+        <button class="btn primary" data-act="add" data-table="Car_Part"><svg class="i"><use href="#i-plus" /></svg> Add part</button>
+      </div>
+
+      <!-- time deviation -->
+      <div id="mfg-time">
+        <div class="tiles">
+          <button class="tile high" data-act="mfg-level" data-level="high"><b data-f="summary.high"></b><span>Far over<small>more than 25% late</small></span></button>
+          <button class="tile over" data-act="mfg-level" data-level="over"><b data-f="summary.over"></b><span>Over<small>10–25% late</small></span></button>
+          <button class="tile ok" data-act="mfg-level" data-level="ok"><b data-f="summary.ok"></b><span>On target<small>within 10%</small></span></button>
+          <button class="tile under" data-act="mfg-level" data-level="under"><b data-f="summary.under"></b><span>Under<small>more than 10% faster</small></span></button>
+          <div class="tile plain"><b data-f="summary.extraHours"></b><span>Extra hours<small>lost on late parts</small></span></div>
+        </div>
+        <div class="toolbar">
+          <select data-filter="mfg.team" aria-label="Team"></select>
+          <label class="search-box"><svg class="i"><use href="#i-search" /></svg><input data-filter="mfg.q" placeholder="Search parts" /></label>
+          <button class="btn ghost small" data-act="mfg-level" data-level="" id="mfg-clear" hidden>Clear filter ✕</button>
+          <span class="count" id="mfg-count"></span>
+        </div>
+        <div class="table-wrap panel">
+          <table class="table">
+            <thead><tr><th>Part</th><th>Team · car</th><th>Technique</th><th class="num">Standard</th><th class="num">Actual</th><th class="dev-col">Deviation</th><th class="actions"></th></tr></thead>
+            <tbody data-list="rows">
+              <template>
+                <tr data-attr-data-level="level">
+                  <td><b data-f="ComponentName"></b><small class="muted" data-f="ComponentType"></small></td>
+                  <td><span data-f="TeamName"></span><small class="muted" data-f="ChassisNumber"></small></td>
+                  <td class="muted" data-f="TechniqueName"></td>
+                  <td class="num mono"><span data-f="Expected"></span> h</td>
+                  <td class="num mono"><b data-f="Actual"></b> h</td>
+                  <td class="dev-col"><div class="dev"><span class="dev-bar" data-bar="barPct" data-attr-data-dir="dir"></span></div><b class="dev-text" data-f="devText"></b></td>
+                  <td class="actions"><button class="icon-btn" data-act="edit" data-table="Car_Part" data-attr-data-pk="pk" title="Edit" aria-label="Edit"><svg class="i"><use href="#i-edit" /></svg></button><button class="icon-btn danger" data-act="delete" data-table="Car_Part" data-attr-data-pk="pk" data-attr-data-name="ComponentName" title="Remove" aria-label="Remove"><svg class="i"><use href="#i-trash" /></svg></button></td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </div>
+        <button class="btn ghost block-center" id="mfg-more" data-act="mfg-more" hidden>Show more</button>
+      </div>
+
+      <!-- cost analysis -->
+      <div id="mfg-cost" hidden>
+        <div class="toolbar"><select data-filter="mfg.season" aria-label="Season"></select><span class="muted small-note">Cost = material + labour. Technique totals match your ManufacturingCostAnalysis view.</span></div>
+        <div class="tiles">
+          <div class="tile plain"><b data-f="totals.total" data-fmt="money"></b><span>Total spend<small><span data-f="totals.parts"></span> parts</small></span></div>
+          <div class="tile mat"><b data-f="totals.material" data-fmt="money"></b><span>Materials<small data-f="totals.matShare"></small></span></div>
+          <div class="tile lab"><b data-f="totals.labour" data-fmt="money"></b><span>Labour<small data-f="totals.labShare"></small></span></div>
+          <div class="tile plain"><b data-f="totals.avg" data-fmt="money"></b><span>Average per part<small>material + labour</small></span></div>
+        </div>
+        <div class="cost-grid">
+          <article class="panel cost-panel"><h3>By component</h3><ul class="costlist" data-list="byType"><template>
+            <li><span class="t" data-f="name"></span><span class="track"><span class="stack" data-bar="pct"><i data-bar="matPct"></i></span></span><b data-f="total" data-fmt="money"></b><small data-f="parts"></small></li></template></ul></article>
+          <article class="panel cost-panel"><h3>By technique</h3><ul class="costlist" data-list="byTechnique"><template>
+            <li><span class="t" data-f="name"></span><span class="track"><span class="stack" data-bar="pct"><i data-bar="matPct"></i></span></span><b data-f="total" data-fmt="money"></b><small data-f="parts"></small></li></template></ul></article>
+          <article class="panel cost-panel"><h3>By team</h3><ul class="costlist" data-list="byTeam"><template>
+            <li><span class="t" data-f="name"></span><span class="track"><span class="stack" data-bar="pct"><i data-bar="matPct"></i></span></span><b data-f="total" data-fmt="money"></b><small data-f="parts"></small></li></template></ul></article>
+          <article class="panel cost-panel"><h3>Most expensive parts</h3><ul class="costlist" data-list="topParts"><template>
+            <li><span class="t"><span data-f="ComponentName"></span> <small class="muted" data-f="TeamName"></small></span><span class="track"><span class="stack" data-bar="pct"><i data-bar="matPct"></i></span></span><b data-f="TotalCost" data-fmt="money"></b><small data-f="SeasonID"></small></li></template></ul></article>
+        </div>
+        <p class="legend-note"><span class="dot mat"></span> materials <span class="dot lab"></span> labour (share of each bar)</p>
+      </div>
+    </section>
+
+
+    <!-- ================= DATABASE ================= -->
+    <section id="view-database" class="view" hidden>
+      <div class="db-layout">
+        <nav class="db-tables" aria-label="Tables" data-list="tables">
+          <template><button data-act="db-table" data-attr-data-name="name"><span data-f="label"></span><small data-f="rows" data-fmt="int"></small></button></template>
+        </nav>
+        <div class="db-main">
+          <div class="view-head">
+            <div class="toolbar">
+              <h2 class="db-title" id="db-title"></h2>
+              <label class="search-box"><svg class="i"><use href="#i-search" /></svg><input data-filter="db.q" placeholder="Search this table" /></label>
+            </div>
+            <button class="btn primary" data-act="db-add"><svg class="i"><use href="#i-plus" /></svg> Add record</button>
+          </div>
+          <div class="table-wrap panel">
+            <table class="table dense" id="db-table"><thead><tr id="db-head"></tr></thead><tbody id="db-body"></tbody></table>
+          </div>
+          <div class="pager"><button class="btn ghost small" data-act="db-prev">← Prev</button><span id="db-range" class="muted"></span><button class="btn ghost small" data-act="db-next">Next →</button></div>
+        </div>
+      </div>
+    </section>
+
+  </div><!-- /main -->
+</div><!-- /app -->
+
+
+<!-- =====================================================================
+     DRAWERS (details on demand)
+     ===================================================================== -->
+<div id="scrim" class="scrim" data-act="close-drawer" hidden></div>
+
+<aside id="drawer-driver" class="drawer" hidden aria-label="Driver details">
+  <header class="drawer-head">
+    <div class="avatar big" data-f="driver.initials"></div>
+    <div><h2 data-f="driver.name"></h2><p class="muted"><span data-f="driver.TeamName"></span> · <span data-f="driver.Nationality"></span> · age <span data-f="driver.age"></span></p></div>
+    <button class="icon-btn" data-act="close-drawer" aria-label="Close"><svg class="i"><use href="#i-x" /></svg></button>
+  </header>
+  <div class="drawer-body">
+    <div class="stat-row">
+      <div><b data-f="career.points"></b><small>career pts</small></div><div><b data-f="career.wins"></b><small>wins</small></div>
+      <div><b data-f="career.podiums"></b><small>podiums</small></div><div><b data-f="career.races"></b><small>races</small></div>
+    </div>
+    <h3>Points by season</h3>
+    <ul class="mini-bars" data-list="bySeason"><template><li><span data-f="season"></span><span class="bar" data-bar="pct"></span><b data-f="points"></b></li></template></ul>
+    <h3>Service record</h3>
+    <ul class="facts"><li><span>Average pit stop</span><b><span data-f="pit.avg"></span> s</b></li><li><span>Penalties</span><b data-f="penalties"></b></li><li><span>Incidents</span><b data-f="incidents"></b></li></ul>
+    <h3>Latest results</h3>
+    <ul class="recent" data-list="recent"><template><li><span data-f="RaceName"></span><span class="muted">P<span data-f="FinishingPosition"></span> from <span data-f="StartingGrid"></span></span><b><span data-f="PointsAwarded"></span> pts</b></li></template></ul>
+  </div>
+  <footer class="drawer-foot">
+    <button class="btn" data-act="pin" data-kind="driver" data-attr-data-id="driver.DriverID" data-attr-aria-pressed="pinned"><svg class="i"><use href="#i-pin" /></svg> <span class="when-off">Pin</span><span class="when-on">Pinned</span></button>
+    <span class="spacer"></span>
+    <button class="btn" data-act="edit" data-table="Driver" data-attr-data-pk="driver.pk"><svg class="i"><use href="#i-edit" /></svg> Edit</button>
+    <button class="btn danger" data-act="delete" data-table="Driver" data-attr-data-pk="driver.pk" data-attr-data-name="driver.name"><svg class="i"><use href="#i-trash" /></svg> Remove</button>
+  </footer>
+</aside>
+
+<aside id="drawer-team" class="drawer" hidden aria-label="Team details">
+  <header class="drawer-head">
+    <div class="avatar big team" data-f="team.initials"></div>
+    <div><h2 data-f="team.TeamName"></h2><p class="muted"><span data-f="team.CountryOfOrigin"></span> · <span data-f="team.EngineSupplier"></span> power units</p></div>
+    <button class="icon-btn" data-act="close-drawer" aria-label="Close"><svg class="i"><use href="#i-x" /></svg></button>
+  </header>
+  <div class="drawer-body">
+    <h3>Drivers</h3>
+    <ul class="recent" data-list="drivers"><template><li><b data-f="name"></b><span class="muted" data-f="Nationality"></span></li></template></ul>
+    <h3>Points by season</h3>
+    <ul class="mini-bars" data-list="bySeason"><template><li><span data-f="season"></span><span class="bar" data-bar="pct"></span><b data-f="points"></b></li></template></ul>
+    <h3>Cars and parts</h3>
+    <ul class="facts"><li><span>Cars built</span><b data-f="cars"></b></li><li><span>Parts made</span><b data-f="parts.n"></b></li><li><span>Parts spend</span><b data-f="parts.total" data-fmt="money"></b></li></ul>
+  </div>
+  <footer class="drawer-foot">
+    <button class="btn" data-act="pin" data-kind="team" data-attr-data-id="team.TeamID" data-attr-aria-pressed="pinned"><svg class="i"><use href="#i-pin" /></svg> <span class="when-off">Pin</span><span class="when-on">Pinned</span></button>
+    <span class="spacer"></span>
+    <button class="btn" data-act="edit" data-table="Team" data-attr-data-pk="team.pk"><svg class="i"><use href="#i-edit" /></svg> Edit</button>
+    <button class="btn danger" data-act="delete" data-table="Team" data-attr-data-pk="team.pk" data-attr-data-name="team.TeamName"><svg class="i"><use href="#i-trash" /></svg> Remove</button>
+  </footer>
+</aside>
+
+<aside id="drawer-race" class="drawer wide" hidden aria-label="Race details">
+  <header class="drawer-head">
+    <div class="date-block"><b data-f="race.day"></b><span data-f="race.month"></span></div>
+    <div><h2 data-f="race.RaceName"></h2><p class="muted"><span data-f="race.CircuitName"></span> · <span data-f="race.Location"></span>, <span data-f="race.Country"></span></p></div>
+    <button class="icon-btn" data-act="close-drawer" aria-label="Close"><svg class="i"><use href="#i-x" /></svg></button>
+  </header>
+  <div class="drawer-body">
+    <div class="stat-row">
+      <div><b data-f="race.Round"></b><small>round</small></div><div><b data-f="race.NumberOfLaps"></b><small>laps</small></div>
+      <div><b data-f="race.RaceDistance"></b><small>km</small></div><div><b data-f="race.NumberOfCorners"></b><small>corners</small></div>
+    </div>
+    <p class="notice" data-show-if="upcoming"><svg class="i"><use href="#i-clock" /></svg> Starts in <b data-f="daysUntil"></b> days — no results yet.</p>
+    <div data-hide-if="upcoming">
+      <h3>Result</h3>
+      <table class="table dense"><thead><tr><th>Pos</th><th>Driver</th><th>Team</th><th>Time</th><th class="num">Pts</th></tr></thead>
+        <tbody data-list="results"><template><tr><td class="pos" data-f="pos"></td><td><b data-f="name"></b></td><td class="muted" data-f="TeamName"></td><td class="mono" data-f="time"></td><td class="num" data-f="PointsAwarded"></td></tr></template></tbody></table>
+      <ul class="facts"><li><span>Incidents</span><b data-f="incidents"></b></li><li><span>Penalties</span><b data-f="penalties"></b></li><li><span>Average pit stop</span><b><span data-f="pit"></span> s</b></li></ul>
+    </div>
+  </div>
+  <footer class="drawer-foot">
+    <button class="btn" data-act="pin" data-kind="race" data-attr-data-id="race.RaceID" data-attr-aria-pressed="pinned"><svg class="i"><use href="#i-pin" /></svg> <span class="when-off">Pin</span><span class="when-on">Pinned</span></button>
+    <span class="spacer"></span>
+    <button class="btn" data-act="edit" data-table="Race" data-attr-data-pk="race.pk"><svg class="i"><use href="#i-edit" /></svg> Edit</button>
+    <button class="btn danger" data-act="delete" data-table="Race" data-attr-data-pk="race.pk" data-attr-data-name="race.RaceName"><svg class="i"><use href="#i-trash" /></svg> Remove</button>
+  </footer>
+</aside>
+
+
+<!-- =====================================================================
+     DIALOGS
+     ===================================================================== -->
+<dialog id="dlg-form" class="dialog">
+  <form id="record-form" method="dialog">
+    <header><div><div class="eyebrow" id="form-eyebrow"></div><h2 id="form-title"></h2></div><button type="button" class="icon-btn" data-act="close-form" aria-label="Close"><svg class="i"><use href="#i-x" /></svg></button></header>
+    <div class="fields" id="form-fields"></div>
+    <p class="form-error" id="form-error" role="alert" hidden></p>
+    <footer><button type="button" class="btn ghost" data-act="close-form">Cancel</button><button type="submit" class="btn primary" id="form-save">Save</button></footer>
+  </form>
+</dialog>
+
+<dialog id="dlg-confirm" class="dialog small">
+  <form method="dialog">
+    <header><div><div class="eyebrow">Permanent action</div><h2>Remove <span id="confirm-name"></span>?</h2></div></header>
+    <p class="muted">This deletes the record from the database and can't be undone.</p>
+    <p class="form-error" id="confirm-error" role="alert" hidden></p>
+    <footer><button type="button" class="btn ghost" data-act="close-confirm">Keep it</button><button type="button" class="btn danger solid" id="confirm-yes" data-act="confirm-yes">Remove</button></footer>
+  </form>
+</dialog>
+
+<div id="offline" class="offline" hidden><b>Can’t reach the F1 server</b><p id="offline-msg"></p></div>
+<div id="toast" class="toast" role="status" hidden></div>
+
+
+<!-- =====================================================================
+     FORM FIELD LAYOUTS (one per entity; fields are filled in by app.js)
+     Any table without a layout here gets one generated from its columns.
+     ===================================================================== -->
+<template id="form-Driver">
+  <label class="field"><span>First name</span><input name="FirstName" required /></label>
+  <label class="field"><span>Last name</span><input name="LastName" required /></label>
+  <label class="field"><span>Nationality</span><input name="Nationality" /></label>
+  <label class="field"><span>Date of birth</span><input type="date" name="DateOfBirth" /></label>
+  <label class="field wide"><span>Team</span><select name="TeamID" data-lookup="Team" required></select></label>
+</template>
+
+<template id="form-Team">
+  <label class="field wide"><span>Team name</span><input name="TeamName" required /></label>
+  <label class="field"><span>Country of origin</span><input name="CountryOfOrigin" required /></label>
+  <label class="field"><span>Engine supplier</span><input name="EngineSupplier" /></label>
+</template>
+
+<template id="form-Race">
+  <label class="field wide"><span>Race name</span><input name="RaceName" required /></label>
+  <label class="field wide"><span>Circuit</span><select name="CircuitID" data-lookup="Circuit" required></select></label>
+  <label class="field"><span>Race date</span><input type="date" name="RaceDate" required /></label>
+  <label class="field"><span>Round</span><input type="number" name="Round" min="1" required /></label>
+  <label class="field"><span>Laps</span><input type="number" name="NumberOfLaps" min="1" /></label>
+  <label class="field"><span>Distance (km)</span><input type="number" name="RaceDistance" step="any" min="0" /></label>
+</template>
+
+<template id="form-Car_Part">
+  <label class="field wide"><span>Part name</span><input name="ComponentName" required /></label>
+  <label class="field"><span>Component type</span><input name="ComponentType" placeholder="e.g. Aerodynamics" /></label>
+  <label class="field"><span>Mass (kg)</span><input type="number" name="Mass" step="any" min="0" /></label>
+  <label class="field wide"><span>Car</span><select name="CarID" data-lookup="Car" required></select></label>
+  <label class="field wide"><span>Manufacturing technique (standard time)</span><select name="ManufacturingTechniqueID" data-lookup="Manufacturing_Technique" required></select></label>
+  <label class="field"><span>Material cost ($)</span><input type="number" name="MaterialCost" step="any" min="0" /></label>
+  <label class="field"><span>Labour cost ($)</span><input type="number" name="LabourCost" step="any" min="0" /></label>
+  <label class="field wide"><span>Actual manufacturing time (hours)</span><input type="number" name="ActualManufacturingTime" step="any" min="0" /></label>
+</template>
+
+<!-- building blocks for generated forms and the Database page -->
+<template id="tpl-field-input"><label class="field"><span data-f="label"></span><input /></label></template>
+<template id="tpl-field-select"><label class="field"><span data-f="label"></span><select></select></label></template>
+<template id="tpl-field-text"><label class="field wide"><span data-f="label"></span><textarea rows="3"></textarea></label></template>
+<template id="tpl-th"><th></th></template>
+<template id="tpl-td"><td></td></template>
+<template id="tpl-row-actions"><td class="actions"><button class="icon-btn" data-act="db-edit" title="Edit" aria-label="Edit"><svg class="i"><use href="#i-edit" /></svg></button><button class="icon-btn danger" data-act="db-delete" title="Remove" aria-label="Remove"><svg class="i"><use href="#i-trash" /></svg></button></td></template>
+
+<script src="app.js"></script>
+</body>
+</html>
